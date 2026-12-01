@@ -311,7 +311,7 @@ export function make({ settings, push, act }) {
   return makeAws({ settings: settings ?? {}, push, act: !!act });
 }
 
-export function makeAws({ settings = {}, push = () => {}, act = false, executor = defaultExec, env: baseEnv = process.env, home = os.homedir(), now = () => Date.now(), concurrency = Math.max(4, Math.min(16, os.availableParallelism?.() ?? 8)) } = {}) {
+export function makeAws({ settings = {}, push = () => {}, act = false, executor = defaultExec, env: baseEnv = process.env, home = os.homedir(), now = () => Date.now(), concurrency = Math.max(4, Math.min(24, 2 * (os.availableParallelism?.() ?? 4))) } = {}) {
   const profile = settings.AWS_PROFILE || null;
   const defaultRegion = settings.AWS_DEFAULT_REGION || null;
   const state = stateDir(baseEnv);
@@ -394,6 +394,18 @@ export function makeAws({ settings = {}, push = () => {}, act = false, executor 
     }
     const t = r.out.trim();
     return t ? redact(JSON.parse(t), [...known]) : null;
+  };
+
+  // Results of slow reads, kept for this REPL session so a script that ran past a cell's time limit, or a second
+  // question, picks up what already finished (and awaits what is still running) instead of starting it again.
+  const memoMap = new Map();
+  const memo = (key, fn, ttlMs = 600_000) => {
+    const hit = memoMap.get(key);
+    if (hit && now() - hit.at < ttlMs) return hit.p;
+    const p = Promise.resolve().then(fn);
+    memoMap.set(key, { at: now(), p });
+    p.catch(() => memoMap.delete(key));
+    return p;
   };
 
   let accountP = null;
@@ -648,6 +660,7 @@ export function makeAws({ settings = {}, push = () => {}, act = false, executor 
     envNote,
     /** The kit's own folder for downloads (CloudTrail log files): a copy from S3 into it is a read. */
     stateDir: state,
+    memo,
     run,
     json,
     plan,

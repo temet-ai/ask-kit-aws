@@ -7,12 +7,13 @@ export const meta = {
   params: {
     regions: "comma-separated regions, optional (default: all enabled)",
     days: "activity window in days, optional (default 30)",
-    creators: "how many of the costliest candidates to look up in CloudTrail, optional (default 10; 0 for none)",
+    creators: "how many of the costliest candidates to look up in CloudTrail, optional (default 5; 0 for none; lookups stop 35 s into the run)",
     all: "true to return active resources too, not only candidates",
     kinds: "comma-separated kinds to limit to, optional",
+    wait: "seconds to wait for the listing before judging what has finished, optional (default 25); the rest keeps loading and a second run includes it",
   },
   returns:
-    "{account, window:{days, from, to}, regions, summary:{resources, candidates, candidateMonthly, byVerdict}, candidates:[{kind, region, id, name, state, verdict, signal:{metric, stat, value, points, window}|{state}, monthly, priceBasis, created, creator?, ownerTags}], active?, notes, checked}",
+    "{account, window:{days, from, to}, regions, summary:{resources, candidates, candidateMonthly, byVerdict}, candidates:[{kind, region, id, name, state, verdict, signal:{metric, stat, value, points, window}|{state}, monthly, priceBasis, created, creator?, ownerTags}], active?, notes, checked, pending?:{<kind>:[region]}}",
   example: 'await scripts.run("abandoned", { days: 30 })',
 };
 
@@ -112,10 +113,11 @@ export function judge(r, measured, { days, instanceStates = {} } = {}) {
 
 const CANDIDATE = new Set(["idle", "unattached", "unassociated", "stopped", "stopped-owner", "running-no-signal", "unknown"]);
 
-export default async function ({ aws }, { regions, days = 30, creators = 10, all = false, kinds } = {}) {
+export default async function ({ aws }, { regions, days = 30, creators = 5, all = false, kinds, wait = 25 } = {}) {
+  const started = Date.now();
   const window = Math.min(Math.max(Number(days) || 30, 1), 455);
   const want = kindList(kinds)?.filter((k) => DRIVERS.includes(k)) ?? DRIVERS;
-  const [{ account }, got] = await Promise.all([aws.account(), collect(aws, { kinds: [...new Set([...want, ...(want.includes("ebs-volume") ? ["ec2-instance"] : [])])], regions: kindList(regions) ?? undefined })]);
+  const [{ account }, got] = await Promise.all([aws.account(), collect(aws, { kinds: [...new Set([...want, ...(want.includes("ebs-volume") ? ["ec2-instance"] : [])])], regions: kindList(regions) ?? undefined, waitMs: Number(wait) * 1000 })]);
   let rows = got.rows.filter((r) => want.includes(r.kind));
   // Only what is charged while it sits there.
   rows = rows.filter((r) => !(r.kind === "sagemaker-app" && (r.state !== "InService" || /^(JupyterServer)$/.test(r.type))) && !(r.kind === "ebs-volume" && r.state === "deleting"));
@@ -126,9 +128,9 @@ export default async function ({ aws }, { regions, days = 30, creators = 10, all
     rows.map(async (r) => {
       const R = ["--region", r.region];
       if (r.kind === "sagemaker-endpoint") {
-        const d = await aws.json("sagemaker", "describe-endpoint", "--endpoint-name", r.name, ...R).catch(() => null);
-        const cfg = d?.EndpointConfigName ? await aws.json("sagemaker", "describe-endpoint-config", "--endpoint-config-name", d.EndpointConfigName, ...R).catch(() => null) : null;
-        const comps = await aws.json("sagemaker", "list-inference-components", "--endpoint-name-equals", r.name, ...R).catch(() => null);
+        const m = (key, ...a) => aws.memo(`${key}|${r.region}|${r.name}`, () => aws.json(...a, ...R).catch(() => null));
+        const [d, comps] = await Promise.all([m("ep", "sagemaker", "describe-endpoint", "--endpoint-name", r.name), m("ics", "sagemaker", "list-inference-components", "--endpoint-name-equals", r.name)]);
+        const cfg = d?.EndpointConfigName ? await m("epc", "sagemaker", "describe-endpoint-config", "--endpoint-config-name", d.EndpointConfigName) : null;
         r.variants = (d?.ProductionVariants ?? []).map((v) => v.VariantName);
         r.components = (comps?.InferenceComponents ?? []).map((c) => c.InferenceComponentName);
         r.instances = (d?.ProductionVariants ?? [])
@@ -140,7 +142,7 @@ export default async function ({ aws }, { regions, days = 30, creators = 10, all
       }
       if (r.kind === "sagemaker-app") {
         const [domain, owner, type, name] = r.id.split("/");
-        const d = await aws.json("sagemaker", "describe-app", "--domain-id", domain, ...(owner !== "-" ? (r.ownerIsSpace ? ["--space-name", owner] : ["--user-profile-name", owner]) : []), "--app-type", type, "--app-name", name, ...R).catch(() => null);
+        const d = await aws.memo(`app|${r.region}|${r.id}`, () => aws.json("sagemaker", "describe-app", "--domain-id", domain, ...(owner !== "-" ? (r.ownerIsSpace ? ["--space-name", owner] : ["--user-profile-name", owner]) : []), "--app-type", type, "--app-name", name, ...R).catch(() => null));
         r.instanceType = d?.ResourceSpec?.InstanceType ?? null;
         r.lastActivity = d?.LastUserActivityTimestamp ?? null;
       }
@@ -224,9 +226,13 @@ export default async function ({ aws }, { regions, days = 30, creators = 10, all
   await Promise.all(
     Object.entries(perRegion).map(async ([region, cs]) => {
       for (const c of cs) {
+        if (Date.now() - started > 35_000) {
+          c.creator = { note: "not looked up: the time for this run was used up; run who-created for it" };
+          continue;
+        }
         let evs = [];
         for (const v of [c.id, c.arn].filter(Boolean)) {
-          evs = await aws.trail(region, { attr: "ResourceName", value: v, days: 90, max: 200 }).catch(() => []);
+          evs = await aws.memo(`trail|${region}|${v}`, () => aws.trail(region, { attr: "ResourceName", value: v, days: 90, max: 200 })).catch(() => []);
           if (evs.length) break;
         }
         const made = evs.filter((e) => !e.error && /^(Create|Run|Allocate|Launch|Register)/.test(e.event ?? "") && !/Tag/.test(e.event)).sort((a, b) => (String(a.time) < String(b.time) ? -1 : 1))[0];
@@ -243,6 +249,7 @@ export default async function ({ aws }, { regions, days = 30, creators = 10, all
     "running-no-signal means it runs and costs, and no activity metric was checked: look at it before calling it unused",
   ];
   if (got.errors.length) notes.push(`${got.errors.length} list calls failed (see errors)`);
+  if (Object.keys(got.pending).length) notes.push(`not finished after ${wait}s: the kinds and regions under pending were not judged and are still loading. Run the same script again in this session to include them; finished calls are reused for 10 minutes`);
   return {
     account,
     window: { days: window, from: new Date(end.getTime() - window * 86400_000).toISOString().slice(0, 10), to: end.toISOString().slice(0, 10) },
@@ -252,6 +259,7 @@ export default async function ({ aws }, { regions, days = 30, creators = 10, all
     ...(all ? { active: judged.filter((x) => !candidates.includes(x)) } : {}),
     notes,
     checked: { kinds: want, signals: "CloudWatch GetMetricData, one value per day over the window", creatorsLookedUp: look.length },
+    ...(Object.keys(got.pending).length ? { pending: got.pending } : {}),
     ...(got.errors.length || metricErrors.length ? { errors: [...got.errors.slice(0, 20), ...metricErrors] } : {}),
   };
 }

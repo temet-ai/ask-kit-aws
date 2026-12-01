@@ -16,6 +16,10 @@ How to work:
 - Static AWS_* keys in the environment beat AWS_PROFILE for a bare `aws` call; only an explicit
   `--profile` skips them. `aws.envNote` says what the kit does about it. If answers come from the
   wrong account, run `credentials` before anything else.
+- `inventory` and `abandoned` return within a cell's time limit with what has finished; anything
+  still loading is under `pending`. Run the same script again in a new cell to get the rest: the
+  finished calls are reused for 10 minutes, so the second run is quick. Never start a wider loop of
+  your own while one is pending: it competes for the same CLI processes.
 - "Every region" means `aws.regions()`. Use `aws.perRegion` or the scripts, never a loop of
   sequential calls. Global things (S3 buckets, IAM, budgets, Cost Explorer) are asked once.
 - Cost Explorer charges USD 0.01 per request. Make one `cost` call that covers the whole question

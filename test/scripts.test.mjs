@@ -264,3 +264,28 @@ test("abandoned: a whole run over a made-up account", async () => {
   assert.equal(calls.filter((c) => c[0] === "ce").length, 0, "no Cost Explorer request");
   assert.equal(calls.some((c) => /^(delete|stop|terminate|modify)/.test(c[1] ?? "")), false, "reads only");
 });
+
+test("inventory returns what finished by its deadline, lists the rest as pending, and a second run reuses the calls", async () => {
+  let slowCalls = 0;
+  const executor = async (args) => {
+    if (args[0] === "sts") return ok({ Account: ACCOUNT, Arn: "arn" });
+    if (args[1] === "describe-nat-gateways") {
+      slowCalls++;
+      await new Promise((r) => setTimeout(r, 300));
+      return ok({ NatGateways: [{ NatGatewayId: "nat-slow", State: "available" }] });
+    }
+    if (args[1] === "describe-addresses") return ok({ Addresses: [{ AllocationId: "eipalloc-1" }] });
+    return ok({});
+  };
+  const aws = makeAws({ settings: { AWS_REGIONS: "eu-west-1" }, executor, env: { PATH: "/usr/bin", ASK_KIT_STATE: STATE }, home: STATE });
+  const first = await run("inventory", aws, { kinds: "elastic-ip,nat-gateway", wait: 0.1 });
+  assert.deepEqual(first.counts, { "elastic-ip": 1 });
+  assert.deepEqual(first.pending, { "nat-gateway": ["eu-west-1"] });
+  assert.match(first.note, /Run the same script again/);
+  const second = await run("inventory", aws, { kinds: "elastic-ip,nat-gateway" });
+  assert.deepEqual(second.counts, { "elastic-ip": 1, "nat-gateway": 1 });
+  assert.equal(second.pending, undefined);
+  assert.equal(slowCalls, 1, "the second run awaited the first run's call");
+  await run("inventory", aws, { kinds: "nat-gateway", fresh: true });
+  assert.equal(slowCalls, 2, "fresh lists again");
+});

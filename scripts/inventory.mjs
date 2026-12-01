@@ -7,16 +7,18 @@ export const meta = {
     regions: "comma-separated regions, optional (default: AWS_REGIONS or the account's enabled regions)",
     kinds: `comma-separated kinds, optional (default all): ${ALL_KINDS.join(", ")}`,
     max: "rows to return, optional (default 300; counts always cover everything)",
+    wait: "seconds to wait before returning what has finished, optional (default 40); the rest keeps loading and a second run returns it",
+    fresh: "true to list again instead of using results from the last 10 minutes",
   },
-  returns: "{account, regions, counts:{<kind>: n}, byRegion:{<region>:{<kind>: n}}, defaultVpcs, rows:[{kind, region, id, name, state, type, created, ...}], truncated, unavailable:{<kind>:[region]}, errors:[{kind, region, error, hint}]}",
+  returns: "{account, regions, counts:{<kind>: n}, byRegion:{<region>:{<kind>: n}}, defaultVpcs, rows:[{kind, region, id, name, state, type, created, ...}], truncated, unavailable:{<kind>:[region]}, errors:[{kind, region, error, hint}], pending?:{<kind>:[region]}, note?}",
   example: 'await scripts.run("inventory", { kinds: "ec2-instance,nat-gateway,sagemaker-endpoint" })',
 };
 
-export default async function ({ aws }, { regions, kinds, max = 300 } = {}) {
+export default async function ({ aws }, { regions, kinds, max = 300, wait = 40, fresh = false } = {}) {
   const want = kindList(kinds) ?? ALL_KINDS;
   const bad = want.filter((k) => !ALL_KINDS.includes(k));
   if (bad.length) throw new Error(`unknown kinds: ${bad.join(", ")}; known: ${ALL_KINDS.join(", ")}`);
-  const [who, got] = await Promise.all([aws.account().catch((e) => ({ error: e.message })), collect(aws, { kinds: want, regions: kindList(regions) ?? undefined })]);
+  const [who, got] = await Promise.all([aws.account().catch((e) => ({ error: e.message })), collect(aws, { kinds: want, regions: kindList(regions) ?? undefined, waitMs: Number(wait) * 1000, fresh })]);
   if (who.error && got.errors.length && got.rows.length === 0) throw new Error(who.error);
   const defaultVpcs = got.rows.filter((r) => r.kind === "vpc" && r.isDefault).length;
   const rows = got.rows.filter((r) => !(r.kind === "vpc" && r.isDefault));
@@ -34,5 +36,6 @@ export default async function ({ aws }, { regions, kinds, max = 300 } = {}) {
     truncated: Math.max(0, rows.length - max),
     unavailable: got.unavailable,
     errors: got.errors.slice(0, 40),
+    ...(Object.keys(got.pending).length ? { pending: got.pending, note: `not finished after ${wait}s: the kinds and regions under pending are still loading. Run the same script again in this session to get them; finished calls are reused for 10 minutes` } : {}),
   };
 }
