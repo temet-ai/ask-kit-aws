@@ -24,7 +24,7 @@ export const meta = {
 const CREATE = /^(Create|Run|Put|Register|Allocate|Launch|Import|Copy|Request|Start|Add|Deploy)[A-Z]/;
 
 export function creatorOf(events) {
-  const ok = events.filter((e) => !e.error && CREATE.test(e.event ?? "")).sort((a, b) => (String(a.time) < String(b.time) ? -1 : 1));
+  const ok = events.filter((e) => !e.error && CREATE.test(e.event ?? "") && !/Tag/.test(e.event)).sort((a, b) => (String(a.time) < String(b.time) ? -1 : 1));
   return ok.find((e) => /^(Create|Run|Allocate|Launch|Register|Import|Copy|Request)/.test(e.event)) ?? ok[0] ?? null;
 }
 

@@ -229,7 +229,7 @@ export default async function ({ aws }, { regions, days = 30, creators = 10, all
           evs = await aws.trail(region, { attr: "ResourceName", value: v, days: 90, max: 200 }).catch(() => []);
           if (evs.length) break;
         }
-        const made = evs.filter((e) => !e.error && /^(Create|Run|Allocate|Launch|Register)/.test(e.event ?? "")).sort((a, b) => (String(a.time) < String(b.time) ? -1 : 1))[0];
+        const made = evs.filter((e) => !e.error && /^(Create|Run|Allocate|Launch|Register)/.test(e.event ?? "") && !/Tag/.test(e.event)).sort((a, b) => (String(a.time) < String(b.time) ? -1 : 1))[0];
         c.creator = made ? { by: made.arn ?? made.user, at: made.time, event: made.event } : { note: `no create event in CloudTrail's 90 days (${evs.length} other events)${c.created ? `; created ${String(c.created).slice(0, 10)}` : ""}` };
         if (evs.length) c.lastEvent = { at: evs.map((e) => e.time).sort().at(-1), event: evs.sort((a, b) => (String(a.time) < String(b.time) ? 1 : -1))[0].event };
       }

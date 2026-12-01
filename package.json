@@ -1,0 +1,7 @@
+{
+  "name": "ask-kit-aws",
+  "private": true,
+  "type": "module",
+  "description": "The aws CLI as an ask-kit kit: identity, inventory across regions, cost, CloudTrail, CloudWatch usage and abandoned resources",
+  "scripts": { "test": "node --test test/" }
+}

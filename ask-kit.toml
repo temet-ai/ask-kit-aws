@@ -6,9 +6,9 @@ requires = ["aws"]
 says = "an AWS account through the aws CLI: which identity and account the CLI is using and why (environment keys, profile, SSO, an expired SSO token), which accounts and roles an SSO login reaches, what runs in the account in every region (EC2, EBS, NAT gateways, Elastic IPs, load balancers, EKS, ECS, RDS, SageMaker, OpenSearch, CloudFormation, Lambda, S3), what it cost by month and service (Cost Explorer) and how close each budget is, who created a resource and when (CloudTrail), whether something is still used (CloudWatch metrics, such as a SageMaker endpoint's invocations), and which resources look abandoned with what each costs a month; and acting on it (create, delete, stop, start, tag, modify, copy to or from S3) when asked"
 keywords = ["aws", "amazon web services", "aws account", "aws cli", "aws profile", "aws sso", "sso login", "sts", "iam roles?", "ec2", "ebs", "elastic ips?", "nat gateways?", "eks", "ecs", "rds", "sagemaker", "opensearch", "cloudformation", "cloudtrail", "cloudwatch", "cost explorer", "aws (cost|bill|budgets?)", "s3 buckets?", "bedrock"]
 patterns = [
-  '\b(aws|amazon web services)\b[^?]*\b(account|identity|profile|sso|regions?|budgets?|costs?|bill|spend|resources?|running|abandoned)\b',
-  '\b(sagemaker|cloudtrail|cloudformation|cost explorer)\b',
-  '\b(ec2 instances?|ebs volumes?|nat gateways?|elastic ips?|rds instances?|eks clusters?|opensearch domains?)\b',
+  '^(?!.*\b(code|source|function|terraform|docs?|documentation|how (do|does|to))\b).*\b(aws|amazon web services)\b[^?]*\b(accounts?|identity|profiles?|sso|budgets?|costs?|bill|spend|resources?|running|abandoned)\b',
+  '^(?!.*\b(code|source|function|docs?|documentation|terraform)\b).*\b(sagemaker|cloudtrail|cost explorer)\b',
+  '^(?!.*\b(code|source|function|docs?|documentation|terraform)\b).*\b(ec2 instances?|ebs volumes?|nat gateways?|elastic ips?|rds instances?|eks clusters?|opensearch domains?)\b',
   '\bsso login\b[^?]*\b(accounts?|roles?|reach|expired)\b',
 ]
 route_hint = "what is in an AWS account, what it costs, who did what in it (CloudTrail), whether a resource is still used (CloudWatch), and which identity the aws CLI runs as are aws; AWS documentation, service limits and which regions offer a service are web (or an AWS documentation MCP); Terraform code and state are terraform; the code that calls AWS is code; a container on this machine is docker; what a past session found in an account is sessions or mike"

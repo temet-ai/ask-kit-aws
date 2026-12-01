@@ -156,7 +156,7 @@ export function classify(args, { state = stateDir() } = {}) {
   if (NEVER_ENDS.has(key)) deny(NEVER_ENDS.get(key));
   if (s === "logs" && op === "tail" && has(rest, "--follow", "-f")) deny("`logs tail --follow` never ends; leave out --follow to read once");
   if (SECRET_OPS.has(key)) deny(`${key}: ${SECRET_OPS.get(key)}, and answers go to a cloud model`);
-  if (s === "ssm" && SSM_DECRYPT.has(op) && has(rest, "--with-decryption")) deny("--with-decryption prints SecureString values; leave it out to read names, types and versions");
+  if (s === "ssm" && SSM_DECRYPT.has(op) && has(rest, "--with-decryption")) deny("--with-decryption prints SecureString values, which are secrets; leave it out to read names, types and versions");
   if (s === "configure") {
     if (op === "get") {
       const k = rest.find((x) => !x.startsWith("--")) ?? "";
