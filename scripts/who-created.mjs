@@ -70,6 +70,9 @@ async function deepSearch(aws, { resource, from, to, regions }) {
     const key = `${t.S3BucketName}/${t.S3KeyPrefix ?? ""}`;
     if (seen.has(key)) continue;
     seen.add(key);
+    const status = await aws.json("cloudtrail", "get-trail-status", "--name", t.TrailARN ?? t.Name, ...(t.HomeRegion ? ["--region", t.HomeRegion] : [])).catch(() => null);
+    const delivered = status?.LatestDeliveryTime ?? null;
+    const stale = status && !status.IsLogging ? `the trail is not logging; its last delivery was ${String(delivered ?? "never").slice(0, 10)}, so there are no log files after that` : null;
     const base = `${t.S3KeyPrefix ? t.S3KeyPrefix.replace(/\/$/, "") + "/" : ""}AWSLogs/`;
     const list = async (prefix) => (await aws.json("s3api", "list-objects-v2", "--bucket", t.S3BucketName, "--prefix", prefix, "--delimiter", "/", "--max-items", "1000"))?.CommonPrefixes?.map((p) => p.Prefix) ?? [];
     let acctBase;
@@ -105,7 +108,7 @@ async function deepSearch(aws, { resource, from, to, regions }) {
       files += scan.files;
       hits.push(...scan.hits);
     }
-    report.push({ trail: t.Name, regions: rs.length, days: ds.length, prefixesCopied: copied, ...(jobs.length > 120 ? { note: `only the first 120 region-days were read of ${jobs.length}` } : {}) });
+    report.push({ trail: t.Name, logging: status?.IsLogging ?? null, lastDelivery: delivered, regions: rs.length, days: ds.length, prefixesCopied: copied, ...(stale ? { stale } : {}), ...(jobs.length > 120 ? { note: `only the first 120 region-days were read of ${jobs.length}` } : {}) });
   }
   return { files, hits, trails: report };
 }

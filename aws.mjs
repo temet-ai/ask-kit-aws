@@ -14,8 +14,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-export const stateDir = (env = process.env) =>
-  path.join(env.ASK_KIT_STATE || path.join(env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state"), "ask-kit"), "aws");
+// Not ask-kit's own state folder for the kit (…/ask-kit/aws holds its journals and REPL snapshots).
+export const stateDir = (env = process.env) => env.ASK_KIT_AWS_STATE || path.join(env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state"), "ask-kit-aws");
 
 const deny = (why) => {
   throw new Error(`not allowed: ${why}`);

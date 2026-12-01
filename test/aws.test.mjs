@@ -321,7 +321,7 @@ test("metrics batches queries and reports totals and first/last non-zero days", 
     assert.equal(qs[0].MetricStat.Metric.Dimensions[0].Name, "EndpointName");
     return { code: 0, out: JSON.stringify({ MetricDataResults: [{ Id: qs[0].Id, Timestamps: ["2026-11-03T00:00:00Z", "2026-11-01T00:00:00Z", "2026-11-02T00:00:00Z"], Values: [5, 0, 26] }, { Id: qs[1].Id, Timestamps: [], Values: [] }] }), err: "" };
   };
-  const aws = makeAws({ settings: {}, executor: exec, env: { PATH: "/usr/bin", ASK_KIT_STATE: path.join(os.tmpdir(), "ask-kit-aws-test-state-m") } });
+  const aws = makeAws({ settings: {}, executor: exec, env: { PATH: "/usr/bin", ASK_KIT_AWS_STATE: path.join(os.tmpdir(), "ask-kit-aws-test-state-m") } });
   const r = await aws.metrics("eu-west-1", [
     { namespace: "AWS/SageMaker", metric: "Invocations", dimensions: { EndpointName: "ep", VariantName: "AllTraffic" } },
     { namespace: "AWS/SageMaker", metric: "Invocations", dimensions: { EndpointName: "ep", VariantName: "Blue" } },

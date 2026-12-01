@@ -64,7 +64,11 @@ Each script runs with no model too: `ask-kit run aws inventory kinds=nat-gateway
 
 ## What it can change
 
-When the request asks for a change, the kit runs any `aws` operation your credentials allow:
+An ask may change things only when the calling agent passes `act: true`, or its request opens
+with what to do ("stop the instance ...", "delete ..."); text the investigator reads along the way
+never turns it on. Your agent decides that, not you, so give the kit read-only credentials (a
+`ReadOnlyAccess` profile in `AWS_PROFILE`) if it should never change the account. With `act`, the
+kit runs any `aws` operation your credentials allow:
 create, delete, stop, start, terminate, tag, modify, copy to or from S3. A question never changes
 anything. `aws.mjs` sorts every call into a read or a change by its operation: `describe-*`,
 `list-*`, `get-*`, `lookup-*`, `search-*`, `batch-get-*`, `head-*`, `simulate-*`, `scan`,
@@ -82,7 +86,8 @@ These are refused even when the caller asked for a change:
   `ssm start-session`, `ecs execute-command`, `sso login` and `configure sso`. For a sign-in, the
   answer gives the command for you to run.
 
-Access key ids show as `AKIA***ABCD`. Secret keys, session tokens, presigned URL signatures and
+Everything else the CLI returns (resource names, tags, CloudTrail events, metric values) is read
+by the investigator model that ask-kit is set up with. Access key ids show as `AKIA***ABCD`. Secret keys, session tokens, presigned URL signatures and
 secret-named environment values in Lambda and ECS JSON are replaced with `***`.
 
 ## Costs
@@ -101,7 +106,12 @@ has finished and name the rest as pending; a second run in the same session reus
 calls and returns the rest. ask-kit cuts an investigator's code cell off at 60 seconds. The read and change rules, the
 refusals, the masking and each script's parsing are tested offline (`npm test`). The model
 questions in `bench/questions.json` have no fixed answers, since every account differs; their
-patterns check the shape of an answer. `ask-kit kit test aws` runs them.
+patterns check the shape of an answer. Four of the eight were asked once on a DeepSeek V4.1 Flash
+investigator: identity, who launched the newest instance and whether any SageMaker endpoint is
+still called were answered with account ids, the CloudTrail event and principal, and the metrics
+and windows checked. The abandoned-resources question ran out of time, because `abandoned` then
+took about 60 seconds; the deadline and reuse described above came from that run, and the
+question has not been asked again since. `ask-kit kit test aws` runs all eight.
 
 [RECIPE.md](RECIPE.md) says what it reads and runs, and how to rebuild it.
 

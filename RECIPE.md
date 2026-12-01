@@ -22,7 +22,7 @@ the account when asked.
 - Reads `~/.aws/config`, the section names and key names of `~/.aws/credentials` (no values), and
   the SSO token cache in `~/.aws/sso/cache` for the token's expiry. `ssoAccounts` passes the
   cached token to `sso list-accounts` and `list-account-roles` and masks it everywhere.
-- Writes only to its state folder (`$ASK_KIT_STATE/aws`, else `~/.local/state/ask-kit/aws`):
+- Writes only to its state folder (`$ASK_KIT_AWS_STATE`, else `~/.local/state/ask-kit-aws`):
   CloudWatch query files, deleted after each call, and CloudTrail log files copied from S3.
 - Classifies each call by service and operation. Reads: `describe-`, `list-`, `get-`, `lookup-`,
   `search-`, `batch-get-`, `head-`, `simulate-`, `preview-` prefixes, `scan`, `query`,

@@ -36,7 +36,7 @@ function fake(routes, { settings = { AWS_REGIONS: "eu-west-1,us-east-1" }, metri
     const v = typeof r === "function" ? r(args, regionOf(args)) : r;
     return v && typeof v.code === "number" ? v : ok(v);
   };
-  const aws = makeAws({ settings, executor, env: { PATH: "/usr/bin", ASK_KIT_STATE: STATE }, home: STATE });
+  const aws = makeAws({ settings, executor, env: { PATH: "/usr/bin", ASK_KIT_AWS_STATE: STATE }, home: STATE });
   return { aws, calls };
 }
 
@@ -277,7 +277,7 @@ test("inventory returns what finished by its deadline, lists the rest as pending
     if (args[1] === "describe-addresses") return ok({ Addresses: [{ AllocationId: "eipalloc-1" }] });
     return ok({});
   };
-  const aws = makeAws({ settings: { AWS_REGIONS: "eu-west-1" }, executor, env: { PATH: "/usr/bin", ASK_KIT_STATE: STATE }, home: STATE });
+  const aws = makeAws({ settings: { AWS_REGIONS: "eu-west-1" }, executor, env: { PATH: "/usr/bin", ASK_KIT_AWS_STATE: STATE }, home: STATE });
   const first = await run("inventory", aws, { kinds: "elastic-ip,nat-gateway", wait: 0.1 });
   assert.deepEqual(first.counts, { "elastic-ip": 1 });
   assert.deepEqual(first.pending, { "nat-gateway": ["eu-west-1"] });
