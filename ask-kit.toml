@@ -1,0 +1,59 @@
+id = "temet.aws"
+name = "aws"
+version = "0.1.0"
+min_ask_kit = "0.9.0"
+requires = ["aws"]
+says = "an AWS account through the aws CLI: which identity and account the CLI is using and why (environment keys, profile, SSO, an expired SSO token), which accounts and roles an SSO login reaches, what runs in the account in every region (EC2, EBS, NAT gateways, Elastic IPs, load balancers, EKS, ECS, RDS, SageMaker, OpenSearch, CloudFormation, Lambda, S3), what it cost by month and service (Cost Explorer) and how close each budget is, who created a resource and when (CloudTrail), whether something is still used (CloudWatch metrics, such as a SageMaker endpoint's invocations), and which resources look abandoned with what each costs a month; and acting on it (create, delete, stop, start, tag, modify, copy to or from S3) when asked"
+keywords = ["aws", "amazon web services", "aws account", "aws cli", "aws profile", "aws sso", "sso login", "sts", "iam roles?", "ec2", "ebs", "elastic ips?", "nat gateways?", "eks", "ecs", "rds", "sagemaker", "opensearch", "cloudformation", "cloudtrail", "cloudwatch", "cost explorer", "aws (cost|bill|budgets?)", "s3 buckets?", "bedrock"]
+patterns = [
+  '\b(aws|amazon web services)\b[^?]*\b(account|identity|profile|sso|regions?|budgets?|costs?|bill|spend|resources?|running|abandoned)\b',
+  '\b(sagemaker|cloudtrail|cloudformation|cost explorer)\b',
+  '\b(ec2 instances?|ebs volumes?|nat gateways?|elastic ips?|rds instances?|eks clusters?|opensearch domains?)\b',
+  '\bsso login\b[^?]*\b(accounts?|roles?|reach|expired)\b',
+]
+route_hint = "what is in an AWS account, what it costs, who did what in it (CloudTrail), whether a resource is still used (CloudWatch), and which identity the aws CLI runs as are aws; AWS documentation, service limits and which regions offer a service are web (or an AWS documentation MCP); Terraform code and state are terraform; the code that calls AWS is code; a container on this machine is docker; what a past session found in an account is sessions or mike"
+cite = "the resource id or ARN with its region, the account id, the CloudTrail event (name, time, who), the CloudWatch metric with its dimensions, statistic and window, or the Cost Explorer month and service"
+instructions = "instructions.md"
+scripts = "scripts"
+bench = "bench/questions.json"
+acts = [
+  "any aws operation that is not a read (create, delete, put, update, start, stop, terminate, reboot, modify, attach, detach, associate, tag, untag, run, invoke, enable, disable, ...)",
+  "aws s3: cp, mv, sync to S3 or to a local folder other than the kit's state folder, rm, mb, rb",
+  "aws configure: set, import",
+]
+reads = [
+  "aws sts get-caller-identity", "aws iam list-account-aliases", "aws organizations describe-organization", "aws sso list-accounts", "aws sso list-account-roles", "aws account list-regions", "aws configure list", "aws configure list-profiles", "aws ec2 describe-regions",
+  "aws ce get-cost-and-usage", "aws ce get-cost-forecast", "aws budgets describe-budgets", "aws budgets describe-notifications-for-budget", "aws pricing get-products",
+  "aws ec2 describe-instances", "aws ec2 describe-volumes", "aws ec2 describe-snapshots", "aws ec2 describe-addresses", "aws ec2 describe-nat-gateways", "aws ec2 describe-vpcs", "aws ec2 describe-security-groups", "aws ec2 describe-subnets", "aws ec2 describe-network-interfaces",
+  "aws eks list-clusters", "aws eks describe-cluster", "aws eks list-nodegroups", "aws eks describe-nodegroup", "aws eks list-fargate-profiles", "aws eks list-addons",
+  "aws ecs list-clusters", "aws ecs describe-clusters", "aws ecs list-services", "aws ecs describe-services", "aws ecs list-tasks",
+  "aws rds describe-db-instances", "aws rds describe-db-clusters", "aws rds list-tags-for-resource",
+  "aws sagemaker list-endpoints", "aws sagemaker describe-endpoint", "aws sagemaker describe-endpoint-config", "aws sagemaker list-inference-components", "aws sagemaker describe-inference-component", "aws sagemaker describe-model", "aws sagemaker list-notebook-instances", "aws sagemaker list-domains", "aws sagemaker list-apps", "aws sagemaker describe-app", "aws sagemaker list-training-jobs", "aws sagemaker list-tags",
+  "aws opensearch list-domain-names", "aws opensearch describe-domain", "aws opensearch describe-domains", "aws opensearchserverless list-collections", "aws opensearchserverless batch-get-collection",
+  "aws elbv2 describe-load-balancers", "aws elbv2 describe-tags", "aws elb describe-load-balancers",
+  "aws cloudformation list-stacks", "aws cloudformation describe-stacks", "aws cloudformation describe-stack-resources", "aws cloudformation list-stack-resources",
+  "aws s3api list-buckets", "aws s3api get-bucket-location", "aws s3api get-bucket-tagging", "aws s3api get-bucket-lifecycle-configuration", "aws s3api list-objects-v2", "aws s3 ls",
+  "aws lambda list-functions", "aws bedrock list-inference-profiles", "aws bedrock list-provisioned-model-throughputs",
+  "aws cloudwatch list-metrics", "aws cloudwatch get-metric-statistics", "aws cloudwatch get-metric-data",
+  "aws iam get-role", "aws iam list-roles", "aws iam list-users", "aws iam generate-credential-report", "aws iam get-credential-report", "aws iam list-access-keys", "aws iam get-access-key-last-used",
+  "aws cloudtrail lookup-events", "aws cloudtrail describe-trails", "aws cloudtrail get-trail-status",
+  "aws resourcegroupstaggingapi get-resources", "aws logs describe-log-groups", "aws logs filter-log-events",
+]
+
+[[settings]]
+key = "AWS_PROFILE"
+about = "the CLI profile every call uses (passed as --profile; static AWS_* keys in the environment are then dropped from each call, since they would otherwise win). Left out, the CLI's own default chain decides"
+
+[[settings]]
+key = "AWS_REGIONS"
+about = "comma-separated regions that 'every region' means; by default the account's enabled regions (account list-regions)"
+
+[[settings]]
+key = "AWS_DEFAULT_REGION"
+about = "the region for calls that name none; by default the profile's region"
+
+[[sources]]
+kind = "module"
+name = "aws"
+module = "aws.mjs"
+api = "api.d.ts"
