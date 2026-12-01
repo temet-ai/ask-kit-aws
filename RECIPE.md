@@ -52,11 +52,13 @@ The module exports `make({settings, push, act})` returning `run(...args)`, `json
 `credentials({all})`, `ssoFor(profile)`, `ssoAccounts()`, `metrics(region, queries, {days,
 period})` (GetMetricData from a query file, 500 queries a call, totals and first and last
 non-zero days) and `trail(region, {attr, value, days, max, match})` (lookup-events with a
-`coverage` note when a scan hit its cap). The executor, environment, home folder and clock are
-injectable for tests.
+`coverage` note when a scan hit its cap). `memo(key, fn)` keeps slow reads for 10 minutes in the session. The executor, environment, home
+folder and clock are injectable for tests.
 
 `lib/inventory.mjs` holds one collector per kind of resource (a CLI call, a row mapper and
-optional follow-up calls). `lib/pricing.mjs` prices a row from the Price List API (EC2, EBS, NAT
+optional follow-up calls). `collect` memoises each kind-and-region call and, given `waitMs`,
+returns what finished and lists the rest as `pending`, so a script ends inside ask-kit's
+60-second cell limit and a second run picks up the rest. `lib/pricing.mjs` prices a row from the Price List API (EC2, EBS, NAT
 gateway, RDS, SageMaker hosting and notebooks, OpenSearch) or from fixed us-east-1 list prices
 (Elastic IP, EKS control plane, load balancers, OpenSearch Serverless OCUs, snapshots).
 

@@ -98,7 +98,7 @@ The scripts were run against a shared sandbox account with 17 enabled regions, o
 machine where each `aws` call took one to two seconds. A full `inventory` (about 400 calls) took
 about 50 seconds. `inventory` and `abandoned` return after 40 and 25 seconds of listing with what
 has finished and name the rest as pending; a second run in the same session reuses the finished
-calls and returns the rest. An investigator's code cell is cut off at 60 seconds, which is why. The read and change rules, the
+calls and returns the rest. ask-kit cuts an investigator's code cell off at 60 seconds. The read and change rules, the
 refusals, the masking and each script's parsing are tested offline (`npm test`). The model
 questions in `bench/questions.json` have no fixed answers, since every account differs; their
 patterns check the shape of an answer. `ask-kit kit test aws` runs them.
