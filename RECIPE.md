@@ -16,8 +16,8 @@ the account when asked.
 
 ## What it reads and runs
 
-- Runs `aws` through `aws.mjs` with no shell, a timeout on every call and at most 16 processes
-  at once. With `AWS_PROFILE` set it adds `--profile` and removes the static key variables from
+- Runs `aws` through `aws.mjs` with no shell, a timeout on every call and at most 24 `aws`
+  processes at once (two per CPU, between 4 and 24). With `AWS_PROFILE` set it adds `--profile` and removes the static key variables from
   the child environment. It sets `AWS_PAGER=""` and turns off auto-prompt.
 - Reads `~/.aws/config`, the section names and key names of `~/.aws/credentials` (no values), and
   the SSO token cache in `~/.aws/sso/cache` for the token's expiry. `ssoAccounts` passes the

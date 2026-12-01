@@ -5,8 +5,7 @@ answer questions about an AWS account, and change it when asked. A cheap model r
 with your credentials, outside your agent's context, and answers with account ids, resource ids
 and regions, CloudTrail events, CloudWatch metrics and Cost Explorer figures.
 
-Questions of the kinds its bench holds, which agents had answered by hand with loops of `aws`
-calls over regions:
+Questions it answers, which agents used to answer by hand with loops of `aws` calls over regions:
 
 - Which identity and account is the CLI using here, and why that one?
 - Which accounts and roles can my SSO login reach?
@@ -72,8 +71,9 @@ kit runs any `aws` operation your credentials allow:
 create, delete, stop, start, terminate, tag, modify, copy to or from S3. A question never changes
 anything. `aws.mjs` sorts every call into a read or a change by its operation: `describe-*`,
 `list-*`, `get-*`, `lookup-*`, `search-*`, `batch-get-*`, `head-*`, `simulate-*`, `scan`,
-`query`, `filter-log-events`, `logs tail`, `s3 ls` and a copy from S3 into the kit's own state
-folder are reads, and everything else is refused unless the caller asked for a change (`act`).
+`query`, `filter-log-events`, `logs tail`, `s3 ls`, a copy from S3 into the kit's own state
+folder, and a few other read operations (`preview-*`, `validate-template`, `logs start-query`,
+`configure list`) are reads. Everything else is refused unless the caller asked for a change (`act`).
 
 These are refused even when the caller asked for a change:
 
