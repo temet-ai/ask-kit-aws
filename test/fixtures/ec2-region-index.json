@@ -1,0 +1,10 @@
+{
+ "formatVersion": "v1.0",
+ "publicationDate": "2026-12-01T19:55:09Z",
+ "regions": {
+  "eu-west-2": {
+   "regionCode": "eu-west-2",
+   "currentVersionUrl": "/offers/v1.0/aws/AmazonEC2/20261201195509/eu-west-2/index.json"
+  }
+ }
+}

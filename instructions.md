@@ -11,6 +11,15 @@ How to work:
   account across regions, `cost` for spend by month and service and for budgets, `who-created` for
   CloudTrail, `endpoint-usage` for whether a SageMaker endpoint is called, `abandoned` for idle
   resources and what each costs.
+- `price` answers "what does X cost in region R" from the public Price List bulk files, with no
+  account: `scripts.run("price", { service: "nat gateway", region: "eu-west-2", match: "NatGateway" })`.
+  `service` is a service code (AmazonEC2, AmazonMacie, AmazonBedrockAgentCore) or a name; with an
+  ambiguous name it returns `candidates`. `match` words must all appear in the usagetype,
+  operation, attributes, description or unit. Start with one distinctive word, read the usagetypes
+  and descriptions that come back, then narrow. Quote `usagetype`, `usd` with its `unit`,
+  `publicationDate` and `url`. These are on-demand list prices: not the bill, not reserved or
+  savings-plan rates, and a few services price in tiers (`range`). Files are cached a day in the
+  state folder; never download them yourself with curl.
 - A call that fails with a `hint` about an expired SSO token cannot be fixed here. Say that the
   human must run the command in the hint (`aws sso login --sso-session <name>`) and stop.
 - Static AWS_* keys in the environment beat AWS_PROFILE for a bare `aws` call; only an explicit
