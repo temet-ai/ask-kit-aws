@@ -15,6 +15,7 @@ Questions it answers, which agents used to answer by hand with loops of `aws` ca
 - Who created this resource, and when?
 - Is this SageMaker endpoint still being called?
 - Which resources look abandoned, and what does each cost a month?
+- What does a service cost in a region ("Macie per GB in eu-west-2", "a NAT gateway hour in eu-west-2")? This one needs no account: it reads the public Price List.
 
 ## Install
 
@@ -57,6 +58,7 @@ Each script runs with no model too: `ask-kit run aws inventory kinds=nat-gateway
 | `credentials` | The names (never values) of `AWS_*` variables, which credential source a bare `aws` call uses and why, the profile the kit uses, each profile's kind, the SSO session and its token expiry, and `sts get-caller-identity` for each. With `reach: true`, the accounts and roles the SSO login reaches. |
 | `inventory` | Counts by kind and region, then rows, for EC2, EBS volumes and snapshots, Elastic IPs, NAT gateways, VPCs, load balancers, EKS, ECS, RDS, SageMaker, OpenSearch, CloudFormation, Lambda, Bedrock provisioned throughput and S3 buckets, in all regions at once. |
 | `cost` | Cost Explorer by month, grouped by service, region, account or usage type, optionally for one service; and budgets with their limit, actual and forecast spend and alert thresholds. |
+| `price` | What a service costs in a region at on-demand list price, from the public Price List bulk files (no credentials): each price dimension whose usagetype, operation, attributes or description contain every word in `match`, with its usagetype, description, unit, USD per unit, the offer's `publicationDate` and the exact URL. `service` is a service code or a name ("nat gateway", "macie"). Files are streamed into the state folder (`pricelist/`) and reused for a day. `ask-kit run aws price service=macie region=eu-west-2 match=GB` |
 | `who-created` | The create event and later changes for a resource from CloudTrail `lookup-events` (90 days), by name, ARN, event name or event source; with `deep: true`, from the trail's log files in S3. It says how far back each lookup reached. |
 | `endpoint-usage` | A SageMaker endpoint's invocations and errors per day over a window you set, for each production variant and inference component, plus any dimension set CloudWatch lists, with what it checked. |
 | `abandoned` | Every running cost driver with its activity signal (metric, statistic and window, or the state that makes it idle), a monthly on-demand estimate with its basis, owner-like tags, and the creator of the costliest ones from CloudTrail. |

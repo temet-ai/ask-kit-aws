@@ -32,6 +32,11 @@ test("patterns claim this kit's bench questions", () => {
     "what did our AWS bill come to in March?",
     "is the sagemaker endpoint fraud-scorer still used?",
     "my aws sso login expired, which accounts can I reach?",
+    "how much does Macie cost per GB in eu-west-2",
+    "price of a NAT gateway hour in eu-west-2",
+    "how much does a NAT gateway cost per hour in eu-west-2",
+    "what is the list price of Bedrock AgentCore runtime in us-east-1?",
+    "which usagetype prices EBS gp3 storage in eu-west-2? give the price list publication date",
   ]) assert.ok(claims(q), `aws should claim: ${q}`);
 });
 
@@ -59,6 +64,9 @@ test("patterns leave other kits' questions alone", () => {
     "what does the CloudFormation template in this repository define?",
     "which commit changed the deploy script?",
     "what did the last session find out about costs?",
+    "what does the pricing page of the docs say about Macie?",
+    "where in the code do we compute the price of a NAT gateway in eu-west-2?",
+    "how much does it cost to subscribe to Netflix?",
   ]) assert.ok(!claims(q), `aws should leave: ${q}`);
   if (others.length) assert.ok(n > 0, "found other kits' bench questions");
   console.log(`checked ${n} bench questions of ${others.length} other kits`);

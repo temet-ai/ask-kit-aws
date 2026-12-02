@@ -1,0 +1,152 @@
+{
+ "formatVersion": "v1.0",
+ "disclaimer": "test",
+ "offerCode": "AmazonEC2",
+ "version": "20261201195509",
+ "publicationDate": "2026-12-01T19:55:09Z",
+ "products": {
+  "NAT1": {
+   "sku": "NAT1",
+   "productFamily": "NAT Gateway",
+   "attributes": {
+    "servicecode": "AmazonEC2",
+    "location": "EU (London)",
+    "locationType": "AWS Region",
+    "usagetype": "EUW2-NatGateway-Hours",
+    "operation": "NatGateway",
+    "regionCode": "eu-west-2"
+   }
+  },
+  "NAT2": {
+   "sku": "NAT2",
+   "productFamily": "NAT Gateway",
+   "attributes": {
+    "servicecode": "AmazonEC2",
+    "location": "EU (London)",
+    "locationType": "AWS Region",
+    "usagetype": "EUW2-NatGateway-Bytes",
+    "operation": "NatGateway",
+    "regionCode": "eu-west-2"
+   }
+  },
+  "M5": {
+   "sku": "M5",
+   "productFamily": "Compute Instance",
+   "attributes": {
+    "servicecode": "AmazonEC2",
+    "location": "EU (London)",
+    "locationType": "AWS Region",
+    "usagetype": "EUW2-BoxUsage:m5.large",
+    "operation": "RunInstances",
+    "regionCode": "eu-west-2",
+    "instanceType": "m5.large",
+    "operatingSystem": "Linux",
+    "tenancy": "Shared",
+    "note": "has } brace and \"quote\" [ inside"
+   }
+  },
+  "RES": {
+   "sku": "RES",
+   "productFamily": "Compute Instance",
+   "attributes": {
+    "servicecode": "AmazonEC2",
+    "location": "EU (London)",
+    "locationType": "AWS Region",
+    "usagetype": "EUW2-HeavyUsage:m5.large",
+    "operation": "RunInstances",
+    "regionCode": "eu-west-2",
+    "instanceType": "m5.large"
+   }
+  }
+ },
+ "terms": {
+  "OnDemand": {
+   "NAT1": {
+    "NAT1.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "NAT1",
+     "effectiveDate": "2026-11-01T00:00:00Z",
+     "priceDimensions": {
+      "NAT1.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "NAT1.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.049 per NAT Gateway Hour",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "Hrs",
+       "pricePerUnit": {
+        "USD": "0.0490000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "NAT2": {
+    "NAT2.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "NAT2",
+     "effectiveDate": "2026-11-01T00:00:00Z",
+     "priceDimensions": {
+      "NAT2.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "NAT2.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.049 per GB Data Processed by NAT Gateways",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "GB",
+       "pricePerUnit": {
+        "USD": "0.0490000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "M5": {
+    "M5.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "M5",
+     "effectiveDate": "2026-11-01T00:00:00Z",
+     "priceDimensions": {
+      "M5.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "M5.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.111 per On Demand Linux m5.large Instance Hour",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "Hrs",
+       "pricePerUnit": {
+        "USD": "0.1110000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   }
+  },
+  "Reserved": {
+   "RES": {
+    "RES.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "RES",
+     "effectiveDate": "2026-11-01T00:00:00Z",
+     "priceDimensions": {
+      "RES.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "RES.JRTCKXETXF.6YS6EN2CT7",
+       "description": "Upfront Fee",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "Quantity",
+       "pricePerUnit": {
+        "USD": "100"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   }
+  }
+ }
+}

@@ -1,5 +1,5 @@
 {
-  "about": "The questions agents answered by hand with the aws CLI, in loops over regions: which identity the CLI uses and why, what SSO reaches, what runs where, what it costs, budgets, who created something, whether a SageMaker endpoint is still called, and what looks abandoned. They are put as 'this account', so the patterns check the shape of an answer (an account id, a dollar amount, a metric and window), not fixed values. Run it with AWS_PROFILE set to an account you may read. The cost question makes one Cost Explorer request (USD 0.01). The `do` entries run a script with no model.",
+  "about": "The questions agents answered by hand with the aws CLI, in loops over regions: which identity the CLI uses and why, what SSO reaches, what runs where, what it costs, budgets, who created something, whether a SageMaker endpoint is still called, what looks abandoned, and what a service costs per unit in a region from the public Price List (needs the network, not an account). They are put as 'this account', so the patterns check the shape of an answer (an account id, a dollar amount, a metric and window), not fixed values. Run it with AWS_PROFILE set to an account you may read. The cost question makes one Cost Explorer request (USD 0.01). The `do` entries run a script with no model.",
   "questions": [
     { "id": "identity", "q": "Which identity and account is the aws CLI using here, and why that one: environment keys, a profile or SSO?", "expect": ["\\b\\d{12}\\b", "profile|environment|sso"] },
     { "id": "sso-reach", "q": "Which AWS accounts and roles can my SSO login reach?", "expect": ["\\b\\d{12}\\b", "roles?|access"] },
@@ -9,8 +9,11 @@
     { "id": "who-created", "q": "Who launched the most recently started EC2 instance in this AWS account, and when?", "expect": ["RunInstances|launched|created", "arn:aws:|assumed-role|user|role", "20\\d\\d-\\d\\d-\\d\\d"] },
     { "id": "endpoint-usage", "q": "Is any SageMaker endpoint in this account still being called? Check every variant and inference component over the last 30 days.", "expect": ["endpoints?", "invocations?|called|calls|no endpoints"] },
     { "id": "abandoned", "q": "Which resources in this AWS account look abandoned, and what does each cost a month?", "expect": ["\\$\\s?\\d|USD|per month|a month|/mo", "idle|unattached|unassociated|stopped|no (traffic|invocations|connections|requests)", "NAT|volume|instance|Elastic IP|load balancer|endpoint|collection"] },
+    { "id": "price-macie", "q": "How much does Macie cost per GB in eu-west-2? Give the usagetype, the price and when the price list was published.", "expect": ["Macie", "\\$\\s?\\d|USD|\\d+\\.\\d+", "20\\d\\d-\\d\\d-\\d\\d", "pricing\\.us-east-1\\.amazonaws\\.com"] },
+    { "id": "price-nat", "q": "What is the price of a NAT gateway hour in eu-west-2?", "expect": ["NatGateway-Hours", "\\$\\s?0?\\.\\d+|USD|0\\.\\d+", "20\\d\\d-\\d\\d-\\d\\d"] },
     { "id": "credentials-shot", "do": "credentials", "params": {}, "expect": ["\"bareCall\"", "\"kit\"", "\"identities\""] },
     { "id": "budgets-shot", "do": "cost", "params": { "spend": false }, "expect": ["\"budgets\"", "\"costExplorer\": 0"] },
+    { "id": "price-shot", "do": "price", "params": { "service": "nat gateway", "region": "eu-west-2", "match": "NatGateway-Hours" }, "expect": ["\"publicationDate\"", "\"usagetype\": \"EUW2-NatGateway-Hours\"", "\"url\": \"https://pricing\\.us-east-1"] },
     { "id": "inventory-shot", "do": "inventory", "params": { "kinds": "vpc,s3-bucket", "regions": "us-east-1" }, "expect": ["\"counts\"", "\"rows\"", "\"regions\""] }
   ]
 }

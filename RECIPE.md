@@ -12,7 +12,7 @@ the account when asked.
 
 - `aws` (CLI v2) on PATH, signed in. Every call runs with those credentials' rights.
 - Optional settings: `AWS_PROFILE`, `AWS_REGIONS`, `AWS_DEFAULT_REGION`.
-- No keys of its own and no build step.
+- No keys of its own and no build step. `price` needs only HTTPS to pricing.us-east-1.amazonaws.com, no AWS credentials.
 
 ## What it reads and runs
 
@@ -62,7 +62,7 @@ returns what finished and lists the rest as `pending`, so a script ends inside a
 gateway, RDS, SageMaker hosting and notebooks, OpenSearch) or from fixed us-east-1 list prices
 (Elastic IP, EKS control plane, load balancers, OpenSearch Serverless OCUs, snapshots).
 
-Scripts: `credentials`, `inventory`, `cost` (one Cost Explorer request per page; budgets with
+Scripts: `price` (the public Price List: offer index, region index, region file; `lib/pricelist.mjs` streams the file to `<state>/pricelist/` with a one-day cache and scans it with a small JSON tokenizer that parses one product or one on-demand term at a time, so a 300 MB EC2 file stays in a few MB; a service name resolves through the offer index and a few aliases; every word in `match` must appear in the product's attributes or the price dimension's description or unit), `credentials`, `inventory`, `cost` (one Cost Explorer request per page; budgets with
 their notifications), `who-created` (ResourceName, the ARN's last part, `eventName` and
 `eventSource` scans matched on the record, and `deep` reading of the trail's S3 log files for up
 to 31 days), `endpoint-usage` (variants from `describe-endpoint`, inference components,
@@ -72,7 +72,7 @@ shared between collections, prices, owner tags, creators of the costliest candid
 
 Tests: `test/aws.test.mjs` (classifier, refusals, masking, environment, credentials and SSO over
 a made-up home folder), `test/scripts.test.mjs` (each script over a made-up account),
-`test/routing.test.mjs` (the patterns against every other kit's bench).
+`test/price.test.mjs` (the Price List lookup over fixture files in `test/fixtures` and a fake fetch), `test/routing.test.mjs` (the patterns against every other kit's bench).
 
 ## Bench
 
