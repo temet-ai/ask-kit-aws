@@ -20,6 +20,9 @@ How to work:
   `publicationDate` and `url`. These are on-demand list prices: not the bill, not reserved or
   savings-plan rates, and a few services price in tiers (`range`). Files are cached a day in the
   state folder; never download them yourself with curl.
+- For what the CLI keeps in `~/.aws/config` and `~/.aws/sso/cache`, run `credentials` first: each
+  profile's kind and SSO session, and per SSO profile `token.expiresAt`, `expired`, `refreshable`
+  and `registrationExpiresAt`, with no token shown. A read-only ask cannot `import("node:fs")`.
 - A call that fails with a `hint` about an expired SSO token cannot be fixed here. Say that the
   human must run the command in the hint (`aws sso login --sso-session <name>`) and stop.
 - Static AWS_* keys in the environment beat AWS_PROFILE for a bare `aws` call; only an explicit

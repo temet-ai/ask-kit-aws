@@ -1,6 +1,6 @@
 id = "temet.aws"
 name = "aws"
-version = "0.1.0"
+version = "0.1.1"
 min_ask_kit = "0.9.0"
 requires = ["aws"]
 says = "an AWS account through the aws CLI: which identity and account the CLI is using and why (environment keys, profile, SSO, an expired SSO token), which accounts and roles an SSO login reaches, what runs in the account in every region (EC2, EBS, NAT gateways, Elastic IPs, load balancers, EKS, ECS, RDS, SageMaker, OpenSearch, CloudFormation, Lambda, S3), what it cost by month and service (Cost Explorer) and how close each budget is, who created a resource and when (CloudTrail), whether something is still used (CloudWatch metrics, such as a SageMaker endpoint's invocations), and which resources look abandoned with what each costs a month; what an AWS service costs in a region at list price (the public Price List: usagetype, unit, USD per unit, publication date), with no account needed; and acting on it (create, delete, stop, start, tag, modify, copy to or from S3) when asked"

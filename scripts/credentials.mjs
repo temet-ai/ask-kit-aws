@@ -1,9 +1,9 @@
 export const meta = {
   purpose:
-    "Which identity and account aws uses, and why that one: the names (never values) of AWS_* variables in the environment, whether static keys beat AWS_PROFILE for a bare `aws` call, the profile the kit uses, each profile's kind (sso, assume-role, static keys), the SSO session behind it and whether its token has expired, and `sts get-caller-identity` for a bare call and for each profile checked. With reach: true, also the accounts and roles the SSO login can reach.",
+    "Which identity and account aws uses, and why that one: the names (never values) of AWS_* variables in the environment, whether static keys beat AWS_PROFILE for a bare `aws` call, the profile the kit uses, each profile's kind (sso, assume-role, static keys), the SSO session behind it, whether its token has expired and when the cached client registration ends (read from ~/.aws/sso/cache, never the token), and `sts get-caller-identity` for a bare call and for each profile checked. With reach: true, also the accounts and roles the SSO login can reach.",
   params: { all: "true to check every profile in the config (at most 12), optional", reach: "true to list the accounts and roles the SSO login reaches, optional", of: "the profile whose SSO login to list (default: the kit's profile)" },
   returns:
-    "{answer, env:{names, staticKeys, AWS_PROFILE}, bareCall:{source, why, identity:{account, arn}|{error, hint}}, kit:{source, why, profile, identity}, profiles:[{name, kind, region}], identities:[{profile, account, arn}|{profile, error, hint}], sso:{<profile>:{session, startUrl, region, token:{expiresAt, expired, refreshable}, note?}}, reach?:{session, count, accounts:[{id, name, roles:[name]}]}}",
+    "{answer, env:{names, staticKeys, AWS_PROFILE}, bareCall:{source, why, identity:{account, arn}|{error, hint}}, kit:{source, why, profile, identity}, profiles:[{name, kind, region}], identities:[{profile, account, arn}|{profile, error, hint}], sso:{<profile>:{session, startUrl, region, token:{expiresAt, expired, refreshable, registrationExpiresAt}, note?}}, reach?:{session, count, accounts:[{id, name, roles:[name]}]}}",
   example: 'await scripts.run("credentials", { reach: true })',
 };
 

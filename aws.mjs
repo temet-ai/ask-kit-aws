@@ -514,7 +514,7 @@ export function makeAws({ settings = {}, push = () => {}, act = false, executor 
       region,
       accountId: p.sso_account_id ?? null,
       role: p.sso_role_name ?? null,
-      token: cache ? { expiresAt, expired, refreshable } : null,
+      token: cache ? { expiresAt, expired, refreshable, registrationExpiresAt: cache.registrationExpiresAt ?? null } : null,
       ...(!cache ? { note: `no cached SSO token: the human must run \`${login}\`` } : expired && !refreshable ? { note: `the SSO token expired at ${expiresAt}: the human must run \`${login}\`` } : expired ? { note: `the access token expired at ${expiresAt}; the CLI will try to refresh it, and if that fails the human must run \`${login}\`` } : {}),
     };
   };

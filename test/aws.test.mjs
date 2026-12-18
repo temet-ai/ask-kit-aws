@@ -284,6 +284,7 @@ test("credentials explains which source wins, with names only", async () => {
   assert.deepEqual(r.profiles.map((p) => [p.name, p.kind]), [["ci", "static keys in the credentials file"], ["lab", "sso"]]);
   assert.equal(r.sso.lab.session, "corp");
   assert.equal(r.sso.lab.token.expired, false);
+  assert.equal(r.sso.lab.token.registrationExpiresAt, "2099-01-01T00:00:00Z");
   const text = JSON.stringify(r);
   assert.doesNotMatch(text, /ZZZZZZZZZZ|zzzzEFGH|aoaSSOTOKEN|aorREFRESH|abcdEFGH/);
 });

@@ -36,14 +36,14 @@ declare const aws: {
   perRegion<T>(fn: (region: string) => Promise<T>, o?: { regions?: string[] | string }): Promise<{ region: string; value?: T; error?: string; hint?: string | null }[]>;
 
   // Which credentials a bare `aws` call uses here and why, and which the kit uses; env variable NAMES only; each profile's kind;
-  // the SSO session behind a profile and its token expiry; sts get-caller-identity for the bare call and per profile.
+  // the SSO session behind a profile and its token expiry (registrationExpiresAt: when the CLI's client registration in ~/.aws/sso/cache ends); sts get-caller-identity for the bare call and per profile.
   credentials(o?: { all?: boolean }): Promise<{
     env: { names: string[]; staticKeys: string[]; AWS_PROFILE: string | null };
     bareCall: { source: string; why: string; identity: Identity };
     kit: { source: string; why: string; profile: string | null; note: string; identity: Identity };
     profiles: { name: string; kind: string; region: string | null }[];
     identities: ({ profile: string } & Identity)[];
-    sso: Record<string, { session: string | null; startUrl: string; region: string; token: { expiresAt: string; expired: boolean; refreshable: boolean } | null; note?: string }>;
+    sso: Record<string, { session: string | null; startUrl: string; region: string; token: { expiresAt: string; expired: boolean; refreshable: boolean; registrationExpiresAt: string | null } | null; note?: string }>;
   }>;
   ssoFor(profile: string): { session: string | null; startUrl: string; region: string; token: any; note?: string } | null;
   // The accounts and roles an SSO login reaches (token read from the CLI's cache, never shown). Throws with the login line when it expired.
